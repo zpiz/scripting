@@ -1,0 +1,30 @@
+name: Validate and package scripts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate manifest and package .scripting archives
+        run: python3 .github/scripts/validate_and_package.py dist
+
+      - name: Upload .scripting packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: scripting-packages
+          path: dist/*.scripting
+          if-no-files-found: error
