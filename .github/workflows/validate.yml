@@ -1,9 +1,9 @@
 name: Validate and package scripts
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  schedule:
+    # GitHub Actions cron uses UTC; 00:00 UTC = 08:00 Beijing time (UTC+8).
+    - cron: "0 0 * * *"
   workflow_dispatch:
 
 permissions:

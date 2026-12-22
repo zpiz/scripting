@@ -42,7 +42,7 @@
 
 ## 校验与打包
 
-推送到 `main`、提交 Pull Request 或手动触发时，GitHub Actions 会运行 `Validate and package scripts`：
+每天北京时间 08:00（UTC 00:00）定时触发，也可在 Actions 页面手动触发 `Validate and package scripts`：
 
 1. 严格校验 `scripting-repo.json`（slug 格式、路径、标签、唯一性）与各脚本的 `script.json`（必填字段、SemVer 版本、入口文件）。
 2. 按官方格式生成确定性的 `.scripting` 归档。
