@@ -1,103 +1,65 @@
-# YYB 账号面板（Scripting for iOS）
+# Scripting 脚本合集
 
-基于 [Scripting](https://scriptingapp.github.io/zh/guide/Quick%20Start) 的 yyb-server 账号管理面板 + 桌面小组件。全部代码为 TypeScript / TSX，无需构建步骤，复制到 Scripting 脚本项目即可运行。
+基于 [Scripting](https://scriptingapp.github.io/zh/guide/Quick%20Start) 的 iOS 脚本合集，全部为 TypeScript / TSX 源码，无需构建步骤。仓库遵循 [Scripting 第三方自发发布规范](https://github.com/ScriptingApp/scripting-app-development/blob/main/references/publishing-and-discovery.md)：根目录提供 `scripting-repo.json`，每个脚本独立存放在 `scripts/<slug>/` 目录，并已添加 `scripting-script` topic。
 
-## 功能
+## 脚本列表
 
-- **App 内面板（`index.tsx`）**
-  - 账号列表与状态概览：有效 / 需重扫 / 已过期 / 3 天内到期提醒
-  - 下拉刷新；左滑单个账号续期、删除（删除有二次确认）
-  - 「全部续期」批量续期并显示进度与失败原因
-  - 扫码添加账号：应用宝 / 手游助手 / 电脑管家（`qr/start → qr/poll → qr/finish`）、小程序 WMPF（`wmpf/qrcode → wmpf/poll`，登录成功自动保存）
-  - 连接设置：yyb 服务地址 + API Key，保存在本机 `Storage`，可测试连接（`/yyb/api/health`）
-- **桌面小组件（`widget.tsx`）**
-  - 小号：有效账号数、重扫 / 过期数、3 天内到期提醒
-  - 中号 / 大号：四项统计 + 账号列表（状态色点、剩余天数）
-  - 锁屏（accessory）：极简摘要
-  - 断网或服务不可达时显示最近一次成功的缓存并标注「缓存」
+| 脚本 | Slug | 版本 | 目录 | 能力 | 标签 |
+| --- | --- | --- | --- | --- | --- |
+| [家庭设备看板](./scripts/family-device-dashboard) | `family-device-dashboard` | 2.3.0 | `scripts/family-device-dashboard` | App 内页面、桌面小组件、App Intents | `dashboard` `homelab` `network` `widget` |
+| [A股指数看板](./scripts/a-share-index-dashboard) | `a-share-index-dashboard` | 2.4.0 | `scripts/a-share-index-dashboard` | App 内页面、桌面小组件、App Intents | `finance` `stocks` `dashboard` `widget` |
 
-## 文件结构
+### 家庭设备看板 2.3
 
-三个文件必须放在**同一个脚本项目根目录**，文件名不要改：
+纯净渐变 + 液态玻璃风格局域网设备看板。支持常规 NAS 多端口探活、健康 JSON 接口、HTTP 可达探针、自定义设备管理、渐变主题切换、防遮挡紧凑布局，以及小组件内手动刷新。首次运行需在 App 内配置设备地址（默认示例为 `192.168.1.x` 局域网地址）。
 
-| 文件           | 说明                                                        |
-| ------------ | --------------------------------------------------------- |
-| `core.ts`    | 公共模块：类型、常量、配置读写、格式化、yyb API 封装（无 UI、无副作用）                 |
-| `index.tsx`  | App 内面板入口：`Navigation.present(<App />)`                   |
-| `widget.tsx` | 桌面小组件入口：顶层 `await` 拉取数据后 `Widget.present(<WidgetView />)` |
+文件：`index.tsx`、`widget.tsx`、`app_intents.tsx`、`shared.ts`、`script.json`。
 
-`index.tsx` 与 `widget.tsx` 通过相对路径 `./core` 引入公共模块，所以三者不能拆到不同目录。
+### A股指数看板 2.4
 
-## 使用
+液态玻璃风格 A 股指数看板：上证指数、深证成指、创业板指、沪深300、上证50、中证500 六大指数，展示近 5/10/20/30/60 日走势、涨跌幅、成交额与智能刷新；支持在小组件内刷新、切换周期、切换主指数。行情数据来自新浪财经公开接口。
 
-1. 在 Scripting 中新建脚本项目，把 `index.tsx`、`widget.tsx`、`core.ts` 粘贴到项目根目录（与项目已有文件同名则替换）。
-2. 运行 `index.tsx`，在「设置」中填写：
-   - **服务地址**：你的 yyb-server 地址，例如 `http://192.168.x.x:7766`（代码里的默认值是示例内网地址，按需修改 `core.ts` 的 `DEFAULT_HOST`）
-   - **API Key**：yyb-server 的 `X-API-Key`
-3. 桌面长按 → 添加小组件 → Scripting → 编辑小组件 → 选择本脚本。若列表里没有，把 Scripting 从后台划掉重开或重新添加小组件。
+文件：`index.tsx`、`widget.tsx`、`app_intents.tsx`、`data.ts`、`ui.tsx`、`script.json`。
 
-> 小组件与面板共用同一份 `Storage` 配置，所以要先在 App 内运行一次面板并保存配置。
+## 安装
 
-## 依赖的 yyb-server 接口
+- **Scripting 脚本市场 / 索引**：仓库已添加 `scripting-script` topic，官方发现工作流（每 30 分钟扫描一次）收录后，可直接在 Scripting 中按名称或 slug 搜索安装。第三方收录条目信任级别为 `unverified`，属于社区第三方脚本。
+- **从 GitHub 源安装**：在 Scripting 脚本设置中配置远程源，仓库填写 `https://github.com/zpiz/scripting`，分支 `main`，子目录分别填写 `scripts/family-device-dashboard` 或 `scripts/a-share-index-dashboard`。
+- **手动安装**：将对应目录下的 `script.json` 及全部 `.ts` / `.tsx` 文件复制到同一个 Scripting 脚本项目根目录，保持文件名不变；`index.tsx` 与 `widget.tsx` 通过相对路径引用公共模块，不能拆到不同目录。
 
-服务端要求 openapi 1.2.0 及以上，所有 `/yyb/api/*` 请求带请求头 `X-API-Key`：
-
-| 方法     | 路径                                | 用途                               |
-| ------ | --------------------------------- | -------------------------------- |
-| GET    | `/yyb/api/health`                 | 测试连接                             |
-| GET    | `/yyb/api/accounts`               | 账号列表                             |
-| POST   | `/yyb/api/accounts/refresh?name=` | 续期                               |
-| DELETE | `/yyb/api/accounts?name=`         | 删除账号                             |
-| POST   | `/yyb/api/qr/start?loginSource=`  | 生成扫码二维码（1 应用宝 / 2 手游助手 / 4 电脑管家） |
-| GET    | `/yyb/api/qr/poll?uuid=`          | 轮询扫码状态                           |
-| POST   | `/yyb/api/qr/finish`              | 保存扫码账号                           |
-| POST   | `/yyb/api/wmpf/qrcode`            | 生成小程序（WMPF）二维码                   |
-| GET    | `/yyb/api/wmpf/poll?uuid=`        | 轮询 WMPF 扫码状态                     |
-
-## 说明与限制
-
-- 服务地址为 HTTP 明文时依赖 Scripting `fetch` 的 `allowInsecureRequest: true`（已设置）。
-- 小程序（`login_source=3`）与 `needs_rescan` 的账号不支持手动续期，面板中不显示续期按钮。
-- 小组件只渲染一次，不支持交互（续期、扫码、删除请回 App 内面板操作）；刷新时机由 iOS WidgetKit 决定。
-- 仓库中不包含任何 API Key、token 或账号凭据；配置仅保存在设备本地 `Storage`。
-
-## 打包为 `.scripting` 单文件（推荐用于 GitHub 发布）
-
-`.scripting` 是 Scripting 的脚本包格式：本质是一个 ZIP，扩展名改为 `.scripting`，里面是一个以脚本名命名的顶层目录，包含 `script.json` 和全部入口 / 源码文件：
+## 仓库结构
 
 ```text
-YYB 账号面板.scripting (zip)
-└── YYB 账号面板/
-    ├── script.json
-    ├── index.tsx
-    ├── widget.tsx
-    └── core.ts
+.
+├── scripting-repo.json          # 多脚本清单（schemaVersion 1）
+├── scripts/
+│   ├── family-device-dashboard/ # 家庭设备看板 2.3.0
+│   └── a-share-index-dashboard/ # A股指数看板 2.4.0
+├── .github/workflows/validate.yml
+├── LICENSE
+└── README.md
 ```
 
-- 仓库里只提交这个 `.scripting` 文件即可（如 `YYB 账号面板.scripting`）。
-- **一键导入**：在 iPhone 上点击下面的链接，Scripting 会自动下载并导入脚本包（原样复制整行到 Safari 地址栏打开）：
-  ```text
-  scripting://import_scripts?urls=%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fzpiz%2Fscripting%2Fmain%2FYYB%2520%25E8%25B4%25A6%25E5%258F%25B7%25E9%259D%25A2%25E6%259D%25BF.scripting%22%5D
-  ```
-  脚本包直链：`https://raw.githubusercontent.com/zpiz/scripting/main/YYB%20%E8%B4%A6%E5%8F%B7%E9%9D%A2%E6%9D%BF.scripting`
-- 也可以直接下载仓库根目录的 `YYB 账号面板.scripting`，在 Scripting 里通过文件导入。
-- `script.json` 的字段参考官方 `Script.metadata` 与公开脚本包：`name`、`localizedNames`、`description`、`localizedDescriptions`、`version`、`color`、`icon`、`entry: "index.tsx"`、`runInApp: true`、`author` 等。小组件入口不需要额外字段，同目录放 `widget.tsx` 即可被识别。
-- `remoteResource` 是脚本包直链字符串（同上）。App 会在脚本设置里维护 hash，**不要手写或伪造 hash**；「检查更新」会原地更新（不要用一键导入链接重装，会清掉本地配置）。
-- 也可在 Scripting 的脚本设置里直接配置远程源：仓库地址 `https://github.com/zpiz/scripting`、分支/标签、仓库子目录，或 ZIP 直链；最小自动更新间隔 1800 秒。
-- 如果 GitHub raw 访问慢，可以用 GitHub 文件代理镜像（如 `https://www.imarkr.com/api/github/download/zpiz/scripting/main/YYB%20%E8%B4%A6%E5%8F%B7%E9%9D%A2%E6%9D%BF.scripting`）作为脚本包 URL。
+## 校验与打包
 
-手动打包（在 `yyb账号面板/` 的上一级目录执行）：
+推送到 `main`、提交 Pull Request 或手动触发时，GitHub Actions 会运行 `Validate and package scripts`：
+
+1. 严格校验 `scripting-repo.json`（slug 格式、路径、标签、唯一性）与各脚本的 `script.json`（必填字段、SemVer 版本、入口文件）。
+2. 按官方格式生成确定性的 `.scripting` 归档。
+3. 将生成的 `.scripting` 文件上传为工作流产物。
+
+本地校验：
 
 ```bash
-python - <<'PY'
-import zipfile
-files = ["script.json", "index.tsx", "widget.tsx", "core.ts"]
-with zipfile.ZipFile("YYB 账号面板.scripting", "w", zipfile.ZIP_DEFLATED) as z:
-    for f in files:
-        z.write("yyb账号面板/" + f, arcname="YYB 账号面板/" + f)
-PY
+python3 .github/scripts/validate_and_package.py dist
 ```
+
+## 说明
+
+- 仓库中不包含任何 API Key、Token、Cookie 或账号凭据。
+- 家庭设备看板会在局域网内发起 HTTP 探活请求，A股指数看板会访问新浪财经公开接口，均需在 Scripting 中允许相应网络访问。
+- 小组件刷新时机由 iOS WidgetKit 决定。
 
 ## License
 
-MIT
+[MIT](./LICENSE)

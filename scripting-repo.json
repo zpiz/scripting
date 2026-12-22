@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "scripts": [
+    {
+      "slug": "family-device-dashboard",
+      "path": "scripts/family-device-dashboard",
+      "tags": ["dashboard", "homelab", "network", "widget"]
+    },
+    {
+      "slug": "a-share-index-dashboard",
+      "path": "scripts/a-share-index-dashboard",
+      "tags": ["finance", "stocks", "dashboard", "widget"]
+    }
+  ]
+}
