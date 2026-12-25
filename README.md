@@ -6,12 +6,12 @@
 
 | 脚本 | Slug | 版本 | 目录 | 能力 | 标签 |
 | --- | --- | --- | --- | --- | --- |
-| [家庭设备看板](./scripts/family-device-dashboard) | `family-device-dashboard` | 2.4.0 | `scripts/family-device-dashboard` | App 内页面、桌面小组件、App Intents | `dashboard` `homelab` `network` `widget` |
+| [家庭设备看板](./scripts/family-device-dashboard) | `family-device-dashboard` | 2.5.0 | `scripts/family-device-dashboard` | App 内页面、桌面小组件、App Intents | `dashboard` `homelab` `network` `widget` |
 | [A股指数看板](./scripts/a-share-index-dashboard) | `a-share-index-dashboard` | 2.4.0 | `scripts/a-share-index-dashboard` | App 内页面、桌面小组件、App Intents | `finance` `stocks` `dashboard` `widget` |
 
-### 家庭设备看板 2.4
+### 家庭设备看板 2.5
 
-纯净渐变 + 液态玻璃风格局域网设备看板。支持常规 NAS 多端口探活、健康 JSON 接口、HTTP 可达探针、自定义设备管理、渐变主题切换、防遮挡紧凑布局，以及小组件内手动刷新。2.4 优化了 Storage 复杂结构的 JSON 持久化，并通过 App Group 文件在 App 与小组件之间同步探活历史。首次运行需在 App 内配置设备地址（默认示例为 `192.168.1.x` 局域网地址）。
+纯净渐变 + 液态玻璃风格局域网设备看板。支持常规 NAS 多端口探活、健康 JSON 接口、HTTP 可达探针、自定义设备管理、渐变主题切换、防遮挡紧凑布局、小组件内手动刷新，以及应用内 GitHub 远程版本检查与更新跳转。2.4 优化了 Storage 复杂结构的 JSON 持久化，并通过 App Group 文件在 App 与小组件之间同步探活历史；2.5 新增版本检测与 GitHub 远程更新入口。首次运行需在 App 内配置设备地址（默认示例为 `192.168.1.x` 局域网地址）。
 
 文件：`index.tsx`、`widget.tsx`、`app_intents.tsx`、`shared.ts`、`script.json`。
 
@@ -33,7 +33,7 @@
 .
 ├── scripting-repo.json          # 多脚本清单（schemaVersion 1）
 ├── scripts/
-│   ├── family-device-dashboard/ # 家庭设备看板 2.4.0
+│   ├── family-device-dashboard/ # 家庭设备看板 2.5.0
 │   └── a-share-index-dashboard/ # A股指数看板 2.4.0
 ├── .github/workflows/validate.yml
 ├── LICENSE

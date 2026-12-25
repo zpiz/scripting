@@ -4,6 +4,7 @@ import {
   Circle,
   HStack,
   Image,
+  Link,
   List,
   Navigation,
   NavigationStack,
@@ -23,16 +24,20 @@ import {
 } from "scripting"
 import {
   ACCENT_PRESETS,
+  APP_VERSION,
   DeviceConfig,
   ICON_PRESETS,
   ProbeMode,
+  UpdateCheckResult,
   WIDGET_THEME_LIST,
   WidgetThemeId,
+  checkGitHubUpdate,
   clearProbeHistory,
   ensureHttpUrl,
   extractHostFromUrl,
   getCachedDashboard,
   getDeviceConfigs,
+  getGitHubRepo,
   getWidgetThemeId,
   getWidgetThemeSpec,
   isAlertNotificationEnabled,
@@ -42,6 +47,7 @@ import {
   resetDeviceConfigs,
   saveDeviceConfigs,
   setAlertNotificationEnabled,
+  setGitHubRepo,
   setWidgetThemeId,
   stateHex,
 } from "./shared"
@@ -341,6 +347,28 @@ function DashboardSettingsApp() {
   const [statusBanner, setStatusBanner] = useState<string>("")
   const [confirmReset, setConfirmReset] = useState<boolean>(false)
   const [snapshot, setSnapshot] = useState(() => getCachedDashboard())
+  const [githubRepo, setGithubRepoState] = useState<string>(() => getGitHubRepo())
+  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null)
+  const [checkingUpdate, setCheckingUpdate] = useState<boolean>(false)
+
+  async function handleCheckUpdate() {
+    const normalized = setGitHubRepo(githubRepo)
+    setGithubRepoState(normalized)
+    setCheckingUpdate(true)
+    try {
+      const result = await checkGitHubUpdate(normalized)
+      setUpdateResult(result)
+      if (!result.ok) {
+        setStatusBanner(result.error)
+      } else if (result.hasUpdate) {
+        setStatusBanner(`发现新版本 v${result.latestVersion}，可点击下方链接下载导入`)
+      } else {
+        setStatusBanner(`当前已是最新版本 v${result.currentVersion}`)
+      }
+    } finally {
+      setCheckingUpdate(false)
+    }
+  }
 
   async function syncAndReload(message: string) {
     setBusyMessage("正在刷新小组件...")
@@ -636,6 +664,67 @@ function DashboardSettingsApp() {
               void handlePreview("systemLarge")
             }}
           />
+        </Section>
+
+        <Section
+          header={<Text>版本与 GitHub 远程更新</Text>}
+          footer={
+            <Text>
+              {`当前版本 v${APP_VERSION}。填写公开 GitHub 仓库（如 用户名/仓库名）后可检查 Release 新版本；若 Release 附带了 .scripting 文件，点击下载链接即可在系统提示中导入覆盖更新。`}
+            </Text>
+          }
+        >
+          <HStack>
+            <Text foregroundStyle="secondaryLabel">当前版本</Text>
+            <Spacer />
+            <Text fontWeight="semibold">{`v${APP_VERSION}`}</Text>
+          </HStack>
+
+          <TextField
+            title="GitHub 仓库"
+            value={githubRepo}
+            prompt="例如：owner/homelab-dashboard"
+            onChanged={(value: string) => setGithubRepoState(value)}
+          />
+
+          <Button
+            title={checkingUpdate ? "正在检查 GitHub 更新..." : "检查 GitHub 新版本"}
+            action={() => {
+              void handleCheckUpdate()
+            }}
+          />
+
+          {updateResult && updateResult.ok ? (
+            <VStack alignment="leading" spacing={6} padding={{ vertical: 4 }}>
+              <HStack>
+                <Text font="subheadline" fontWeight="semibold">
+                  {updateResult.hasUpdate
+                    ? `发现新版本 v${updateResult.latestVersion}`
+                    : `已是最新版本 (v${updateResult.currentVersion})`}
+                </Text>
+                <Spacer />
+                <Text font="caption" foregroundStyle="secondaryLabel">
+                  {updateResult.sourceLabel}
+                </Text>
+              </HStack>
+
+              {updateResult.hasUpdate && updateResult.releaseNotes ? (
+                <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={4}>
+                  {updateResult.releaseNotes}
+                </Text>
+              ) : null}
+
+              {updateResult.hasUpdate ? (
+                <Link url={updateResult.downloadUrl}>
+                  <Text foregroundStyle="#0A84FF" fontWeight="semibold">
+                    {updateResult.isDirectPackage
+                      ? `下载并导入 v${updateResult.latestVersion} (.scripting)`
+                      : `前往 GitHub 获取 v${updateResult.latestVersion}`}
+                  </Text>
+                </Link>
+              ) : null}
+            </VStack>
+          ) : null}
         </Section>
 
         <Section header={<Text>数据维护</Text>}>
