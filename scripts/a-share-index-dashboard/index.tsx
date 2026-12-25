@@ -25,7 +25,7 @@ const UPDATE_CONFIG = {
   githubRepoUrl: "https://github.com/zpiz/scripting/tree/main/scripts/a-share-index-dashboard",
   checkIntervalMs: 6 * 60 * 60 * 1000, // 页内检查节流：6 小时一次（手动点“检查更新”不受限）
 }
-const LOCAL_VERSION = "2.9.1"
+const LOCAL_VERSION = "2.9.2"
 const UPDATE_CHECK_KEY = "big_a_scripting_update_check_v1"
 
 function currentVersion(): string {
@@ -176,16 +176,18 @@ function AppRow({ row, period, active, onPick }: any) {
   const pct = quote ? (quote.isPreviousClose ? "0.00%" : fmtPct(quote.changePct)) : "--"
   const chg = quote ? (quote.isPreviousClose ? "昨收" : fmtSigned(quote.change)) : "--"
   return <Button action={() => onPick(row.index)} buttonStyle="plain" frame={{ maxWidth: "infinity" }}>
-    <HStack spacing={10} padding={{ horizontal: 14, vertical: 10 }} frame={{ maxWidth: "infinity", minHeight: 56 }}>
-      <VStack alignment="leading" spacing={2} frame={{ width: 86, alignment: "leading" }}>
-        <Text font={16} fontWeight={active ? "semibold" : "regular"} lineLimit={1} foregroundStyle="label">{row.name}</Text>
-        <Text font={12} monospacedDigit lineLimit={1} foregroundStyle="secondaryLabel">{`${row.symbol.toUpperCase()}${quote && quote.isPreviousClose ? " · 昨收" : ""}`}</Text>
+    <HStack spacing={8} padding={{ horizontal: 14, vertical: 10 }} frame={{ maxWidth: "infinity", minHeight: 56 }}>
+      <VStack alignment="leading" spacing={2} frame={{ width: 82, alignment: "leading" }}>
+        <Text font={16} fontWeight={active ? "semibold" : "regular"} lineLimit={1} minScaleFactor={0.85} foregroundStyle="label">{row.name}</Text>
+        <Text font={12} monospacedDigit lineLimit={1} minScaleFactor={0.8} foregroundStyle="secondaryLabel">{`${row.symbol.toUpperCase()}${quote && quote.isPreviousClose ? " · 昨收" : ""}`}</Text>
       </VStack>
-      <Sparkline values={series} tone={tone} width={58} height={26} lineWidth={1.7} dot={false} area={false} />
-      <Spacer minLength={2} />
-      <VStack alignment="trailing" spacing={2}>
-        <Text font={16} fontWeight="semibold" fontDesign="rounded" monospacedDigit lineLimit={1} foregroundStyle="label">{quote ? fmtPrice(quote.price) : "--"}</Text>
-        <Text font={12} fontWeight="semibold" monospacedDigit lineLimit={1} foregroundStyle={TONE[tone].text}>{`${chg}  ${pct}`}</Text>
+      {/* v2.9.2：迷你折线不传 width（Sparkline 自适应父容器），吃满名称与价格之间的
+          剩余空白并居中展开（原固定 58×26 偏左、右侧留大片空白）；高度 26→32。
+          左右两列定宽，折线只占弹性空间，窄屏自动收缩、不挤压文字。 */}
+      <Sparkline values={series} tone={tone} height={32} lineWidth={1.8} dot={false} area={false} />
+      <VStack alignment="trailing" spacing={2} frame={{ width: 100, alignment: "trailing" }}>
+        <Text font={16} fontWeight="semibold" fontDesign="rounded" monospacedDigit lineLimit={1} minScaleFactor={0.8} foregroundStyle="label">{quote ? fmtPrice(quote.price) : "--"}</Text>
+        <Text font={12} fontWeight="semibold" monospacedDigit lineLimit={1} minScaleFactor={0.8} foregroundStyle={TONE[tone].text}>{`${chg}  ${pct}`}</Text>
       </VStack>
       <Image systemName="checkmark" font={14} fontWeight="semibold" foregroundStyle="systemBlue" frame={{ width: 18 }} opacity={active ? 1 : 0} />
     </HStack>
