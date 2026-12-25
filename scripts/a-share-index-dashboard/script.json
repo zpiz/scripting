@@ -1,6 +1,6 @@
 {
   "name": "A股指数看板",
-  "version": "2.9.4",
+  "version": "2.9.5",
   "entry": "index.tsx",
   "icon": "chart.xyaxis.line",
   "color": "rgba(255, 59, 48, 1)",

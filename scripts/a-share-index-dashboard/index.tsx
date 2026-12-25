@@ -3,7 +3,7 @@
 import {
   Button, Capsule, HStack, Image, Navigation, NavigationStack, Picker, Rectangle,
   RoundedRectangle, ScrollView, Spacer, Text, VStack,
-  Widget, Script, Safari, fetch, useEffect, useState, useCallback,
+  Widget, Script, fetch, useEffect, useState, useCallback,
 } from "scripting"
 import {
   SYMBOLS, PERIODS, loadModel, loadPrefs, savePrefs, chartSeries, seriesReturn,
@@ -25,7 +25,7 @@ const UPDATE_CONFIG = {
   githubRepoUrl: "https://github.com/zpiz/scripting/tree/main/scripts/a-share-index-dashboard",
   checkIntervalMs: 6 * 60 * 60 * 1000, // 页内检查节流：6 小时一次（手动点“检查更新”不受限）
 }
-const LOCAL_VERSION = "2.9.4"
+const LOCAL_VERSION = "2.9.5"
 const UPDATE_CHECK_KEY = "big_a_scripting_update_check_v1"
 
 function currentVersion(): string {
@@ -88,6 +88,10 @@ async function checkForUpdate(force: boolean): Promise<{ state: string; remoteVe
     return { state: "error", message: "检查更新失败：" + String(e) }
   }
 }
+// Safari / Pasteboard 是全局命名空间，不能从 "scripting" 导入
+// （导入会得到 undefined 并遮蔽全局，真机报 Safari.openURL undefined；
+//  官方 Safari 示例与 sanwang 都是 declare const 全局写法）
+declare const Safari: { openURL(url: string): Promise<boolean> }
 declare const Pasteboard: { setString: (text: string) => Promise<void> }
 // v2.9.3 修复点击更新失败：旧版在 App 内用 Safari.openURL 打开自家
 // scripting://import_scripts scheme，真机返回失败/抛错（该 scheme 本是给
@@ -106,20 +110,24 @@ async function openUpdateImport(): Promise<string> {
     if (typeof scheme === "string" && scheme) attempts.push({ label: "导入 URL Scheme", url: scheme })
   } catch (e) { /* 生成 scheme 失败不影响 https 导入链接 */ }
   attempts.push({ label: "GitHub 目录页", url: repoUrl })
-  try { await Pasteboard.setString(importPage) } catch { /* 复制失败不影响打开链接 */ }
+  let copied = false
+  try { await Pasteboard.setString(importPage); copied = true } catch { /* 复制失败不影响打开链接 */ }
   const errors: string[] = []
   for (const attempt of attempts) {
     try {
+      if (typeof Safari === "undefined" || typeof Safari.openURL !== "function") {
+        throw new Error("Safari.openURL 不可用")
+      }
       const ok = await Safari.openURL(attempt.url)
       if (ok) return attempt.label === "GitHub 目录页"
-        ? "已打开 GitHub 目录页，请手动导入更新；更新地址已复制到剪贴板。"
+        ? `已打开 GitHub 目录页，请手动导入更新${copied ? "；更新地址已复制到剪贴板" : ""}。`
         : "已打开导入流程，请确认更新。"
       errors.push(`${attempt.label}返回 false`)
     } catch (e) {
       errors.push(`${attempt.label}：${e instanceof Error ? e.message : String(e)}`)
     }
   }
-  throw new Error(`打开更新链接失败（${errors.join("；")}）。更新地址已复制到剪贴板，可粘贴到浏览器打开：${importPage}`)
+  throw new Error(`打开更新链接失败（${errors.join("；")}）。${copied ? "更新地址已复制到剪贴板，可粘贴到浏览器打开" : "请复制更新地址到浏览器打开"}：${importPage}`)
 }
 
 
