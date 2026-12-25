@@ -7,7 +7,7 @@
 | 脚本 | Slug | 版本 | 目录 | 能力 | 标签 |
 | --- | --- | --- | --- | --- | --- |
 | [家庭设备看板](./scripts/family-device-dashboard) | `family-device-dashboard` | 2.5.2 | `scripts/family-device-dashboard` | App 内页面、桌面小组件、App Intents | `dashboard` `homelab` `network` `widget` |
-| [A股指数看板](./scripts/a-share-index-dashboard) | `a-share-index-dashboard` | 2.9.2 | `scripts/a-share-index-dashboard` | App 内页面、桌面小组件、App Intents | `finance` `stocks` `dashboard` `widget` |
+| [A股指数看板](./scripts/a-share-index-dashboard) | `a-share-index-dashboard` | 2.9.3 | `scripts/a-share-index-dashboard` | App 内页面、桌面小组件、App Intents | `finance` `stocks` `dashboard` `widget` |
 
 ### 家庭设备看板 2.5
 
@@ -34,7 +34,7 @@
 ├── scripting-repo.json          # 多脚本清单（schemaVersion 1）
 ├── scripts/
 │   ├── family-device-dashboard/ # 家庭设备看板 2.5.2
-│   └── a-share-index-dashboard/ # A股指数看板 2.9.2
+│   └── a-share-index-dashboard/ # A股指数看板 2.9.3
 ├── .github/workflows/validate.yml
 ├── LICENSE
 └── README.md

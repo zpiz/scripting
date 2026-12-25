@@ -25,7 +25,7 @@ const UPDATE_CONFIG = {
   githubRepoUrl: "https://github.com/zpiz/scripting/tree/main/scripts/a-share-index-dashboard",
   checkIntervalMs: 6 * 60 * 60 * 1000, // 页内检查节流：6 小时一次（手动点“检查更新”不受限）
 }
-const LOCAL_VERSION = "2.9.2"
+const LOCAL_VERSION = "2.9.3"
 const UPDATE_CHECK_KEY = "big_a_scripting_update_check_v1"
 
 function currentVersion(): string {
@@ -88,13 +88,38 @@ async function checkForUpdate(force: boolean): Promise<{ state: string; remoteVe
     return { state: "error", message: "检查更新失败：" + String(e) }
   }
 }
-async function openUpdateImport(): Promise<void> {
+declare const Pasteboard: { setString: (text: string) => Promise<void> }
+// v2.9.3 修复点击更新失败：旧版在 App 内用 Safari.openURL 打开自家
+// scripting://import_scripts scheme，真机返回失败/抛错（该 scheme 本是给
+// 外部 App 触发用的，见官方 Script 文档“URL Scheme 可用于从外部应用触发”）。
+// 改走官方仓库同款的 https 导入链接 scripting.fun/import_scripts?urls=[...]，
+// 并逐级兜底、检查 Safari.openURL 的 boolean 返回值，失败带具体原因。
+async function openUpdateImport(): Promise<string> {
   const repoUrl = UPDATE_CONFIG.githubRepoUrl.trim()
-  if (!repoUrl) return
-  // 只打开 https 导入链接，由 Scripting 导入流程确认，不静默执行远程代码
-  let target = repoUrl
-  try { target = Script.createImportScriptsURLScheme([repoUrl]) } catch { /* 退回打开仓库页 */ }
-  await Safari.openURL(target)
+  if (!repoUrl) throw new Error("未配置更新地址")
+  const importPage = "https://scripting.fun/import_scripts?urls=" + encodeURIComponent(JSON.stringify([repoUrl]))
+  const attempts: Array<{ label: string; url: string }> = [
+    { label: "官方导入链接", url: importPage },
+  ]
+  try {
+    const scheme = Script.createImportScriptsURLScheme([repoUrl])
+    if (typeof scheme === "string" && scheme) attempts.push({ label: "导入 URL Scheme", url: scheme })
+  } catch (e) { /* 生成 scheme 失败不影响 https 导入链接 */ }
+  attempts.push({ label: "GitHub 目录页", url: repoUrl })
+  try { await Pasteboard.setString(importPage) } catch { /* 复制失败不影响打开链接 */ }
+  const errors: string[] = []
+  for (const attempt of attempts) {
+    try {
+      const ok = await Safari.openURL(attempt.url)
+      if (ok) return attempt.label === "GitHub 目录页"
+        ? "已打开 GitHub 目录页，请手动导入更新；更新地址已复制到剪贴板。"
+        : "已打开导入流程，请确认更新。"
+      errors.push(`${attempt.label}返回 false`)
+    } catch (e) {
+      errors.push(`${attempt.label}：${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+  throw new Error(`打开更新链接失败（${errors.join("；")}）。更新地址已复制到剪贴板，可粘贴到浏览器打开：${importPage}`)
 }
 
 
@@ -334,7 +359,7 @@ function DetailPage() {
                 </VStack>
                 <Spacer />
                 <Button title="更新" buttonStyle={HAS_GLASS ? "glass" : "bordered"} controlSize="small"
-                  action={() => { openUpdateImport().catch(() => setMsg("打开更新链接失败，请到 GitHub 仓库手动导入。")) }} />
+                  action={() => { openUpdateImport().then(m => setMsg(m)).catch(e => setMsg(e instanceof Error ? e.message : String(e))) }} />
               </HStack>
             </Card>
           : null}
@@ -428,7 +453,7 @@ function DetailPage() {
           <ActionRow icon="arrow.triangle.2.circlepath" title="刷新桌面小组件" action={reloadWidgets} />
           <ActionRow icon="arrow.down.circle" title="检查更新" value={hasUpdate ? `新版本 ${update.remoteVersion}` : `当前 ${currentVersion()}`} action={manualCheckUpdate} />
           {hasUpdate
-            ? <ActionRow icon="square.and.arrow.down" title={`更新到 ${update.remoteVersion}`} action={() => { openUpdateImport().catch(() => {}) }} />
+            ? <ActionRow icon="square.and.arrow.down" title={`更新到 ${update.remoteVersion}`} action={() => { openUpdateImport().then(m => setMsg(m)).catch(e => setMsg(e instanceof Error ? e.message : String(e))) }} />
             : null}
         </Group>
 
