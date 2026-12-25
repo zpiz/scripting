@@ -136,7 +136,7 @@ export const STORAGE_KEYS = {
   githubRepo: "homelab_v2_github_repo",
 } as const
 
-export const APP_VERSION = "2.5.1"
+export const APP_VERSION = "2.5.2"
 export const DEFAULT_GITHUB_REPO = "zpiz/scripting"
 export const SCRIPT_SUBPATH = "scripts/family-device-dashboard"
 export const MAX_HISTORY = 12

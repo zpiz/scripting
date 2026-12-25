@@ -2,6 +2,8 @@
 import {
   Button,
   Circle,
+  EditButton,
+  ForEach,
   HStack,
   Image,
   Link,
@@ -423,15 +425,13 @@ function DashboardSettingsApp() {
     }
   }
 
-  async function moveDevice(index: number, delta: -1 | 1) {
-    const targetIndex = index + delta
-    if (targetIndex < 0 || targetIndex >= devices.length) return
-    const next = [...devices]
-    const [moved] = next.splice(index, 1)
-    next.splice(targetIndex, 0, moved)
-    const saved = saveDeviceConfigs(next)
+  function handleMoveDevices(indices: number[], newOffset: number) {
+    const movingItems = indices.map((idx) => devices[idx])
+    const remaining = devices.filter((_, idx) => !indices.includes(idx))
+    remaining.splice(newOffset, 0, ...movingItems)
+    const saved = saveDeviceConfigs(remaining)
     setDevices(saved)
-    await syncAndReload("设备顺序已更新")
+    void syncAndReload("设备顺序已更新")
   }
 
   async function handleSelectTheme(nextTheme: WidgetThemeId) {
@@ -479,6 +479,7 @@ function DashboardSettingsApp() {
         navigationBarTitleDisplayMode="inline"
         toolbar={{
           topBarLeading: <Button title="关闭" action={() => dismiss()} />,
+          confirmationAction: devices.length > 1 ? [<EditButton />] : undefined,
         }}
       >
         {busyMessage || statusBanner ? (
@@ -493,22 +494,25 @@ function DashboardSettingsApp() {
           header={<Text>{`设备列表（共 ${devices.length} 台）`}</Text>}
           footer={
             <Text>
-              点击任意设备可自定义名称、IP、探活方式、图标和颜色；Small / Medium 小组件展示前 2 台，Large 展示前 3 台。
+              点击任意设备可自定义名称、IP、探活方式、图标和颜色；点击右上角编辑或长按拖动可调整排序。Small / Medium 小组件展示前 2 台，Large 展示前 3 台。
             </Text>
           }
         >
-          {devices.map((device, index) => {
-            const cachedResult = snapshot?.devices.find((d) => d.config.id === device.id)
-            const dotColor = cachedResult ? stateHex(cachedResult.state) : "#8E8E93"
-            const latencyText = cachedResult
-              ? cachedResult.latency !== null
-                ? `${cachedResult.latency} ms`
-                : "未响应"
-              : "未检测"
+          <ForEach
+            count={devices.length}
+            itemBuilder={(index) => {
+              const device = devices[index]
+              const cachedResult = snapshot?.devices.find((d) => d.config.id === device.id)
+              const dotColor = cachedResult ? stateHex(cachedResult.state) : "#8E8E93"
+              const latencyText = cachedResult
+                ? cachedResult.latency !== null
+                  ? `${cachedResult.latency} ms`
+                  : "未响应"
+                : "未检测"
 
-            return (
-              <VStack key={device.id} alignment="leading" spacing={6} padding={{ vertical: 2 }}>
+              return (
                 <Button
+                  key={device.id}
                   action={() => {
                     void openEditor(device)
                   }}
@@ -543,34 +547,10 @@ function DashboardSettingsApp() {
                     <Image systemName="chevron.right" font={12} foregroundStyle="tertiaryLabel" />
                   </HStack>
                 </Button>
-
-                {devices.length > 1 ? (
-                  <HStack spacing={14}>
-                    {index > 0 ? (
-                      <Button
-                        title="上移"
-                        action={() => {
-                          void moveDevice(index, -1)
-                        }}
-                      />
-                    ) : null}
-                    {index < devices.length - 1 ? (
-                      <Button
-                        title="下移"
-                        action={() => {
-                          void moveDevice(index, 1)
-                        }}
-                      />
-                    ) : null}
-                    <Spacer />
-                    <Text font="caption2" foregroundStyle="tertiaryLabel">
-                      {probeModeLabel(device.mode)}
-                    </Text>
-                  </HStack>
-                ) : null}
-              </VStack>
-            )
-          })}
+              )
+            }}
+            onMove={handleMoveDevices}
+          />
 
           <Button
             title="＋ 添加新设备"
