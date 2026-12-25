@@ -7,7 +7,7 @@
 | 脚本 | Slug | 版本 | 目录 | 能力 | 标签 |
 | --- | --- | --- | --- | --- | --- |
 | [家庭设备看板](./scripts/family-device-dashboard) | `family-device-dashboard` | 2.5.2 | `scripts/family-device-dashboard` | App 内页面、桌面小组件、App Intents | `dashboard` `homelab` `network` `widget` |
-| [A股指数看板](./scripts/a-share-index-dashboard) | `a-share-index-dashboard` | 2.4.0 | `scripts/a-share-index-dashboard` | App 内页面、桌面小组件、App Intents | `finance` `stocks` `dashboard` `widget` |
+| [A股指数看板](./scripts/a-share-index-dashboard) | `a-share-index-dashboard` | 2.9.1 | `scripts/a-share-index-dashboard` | App 内页面、桌面小组件、App Intents | `finance` `stocks` `dashboard` `widget` |
 
 ### 家庭设备看板 2.5
 
@@ -15,9 +15,9 @@
 
 文件：`index.tsx`、`widget.tsx`、`app_intents.tsx`、`shared.ts`、`script.json`。
 
-### A股指数看板 2.4
+### A股指数看板 2.9
 
-液态玻璃风格 A 股指数看板：上证指数、深证成指、创业板指、沪深300、上证50、中证500 六大指数，展示近 5/10/20/30/60 日走势、涨跌幅、成交额与智能刷新；支持在小组件内刷新、切换周期、切换主指数。行情数据来自新浪财经公开接口。
+原生分组风格 A 股指数看板（小组件保留液态玻璃风格）：上证指数、深证成指、创业板指、沪深300、上证50、中证500 六大指数，展示近 5/10/20/30/60 日走势、涨跌幅、成交额与智能刷新；支持在小组件内刷新、切换周期、切换主指数，并内置 GitHub 更新检查（远程源为本仓库 `scripts/a-share-index-dashboard`）。行情数据来自新浪财经公开接口。
 
 文件：`index.tsx`、`widget.tsx`、`app_intents.tsx`、`data.ts`、`ui.tsx`、`script.json`。
 
@@ -34,7 +34,7 @@
 ├── scripting-repo.json          # 多脚本清单（schemaVersion 1）
 ├── scripts/
 │   ├── family-device-dashboard/ # 家庭设备看板 2.5.2
-│   └── a-share-index-dashboard/ # A股指数看板 2.4.0
+│   └── a-share-index-dashboard/ # A股指数看板 2.9.1
 ├── .github/workflows/validate.yml
 ├── LICENSE
 └── README.md
