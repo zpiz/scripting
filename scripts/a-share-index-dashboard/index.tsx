@@ -25,7 +25,7 @@ const UPDATE_CONFIG = {
   githubRepoUrl: "https://github.com/zpiz/scripting/tree/main/scripts/a-share-index-dashboard",
   checkIntervalMs: 6 * 60 * 60 * 1000, // 页内检查节流：6 小时一次（手动点“检查更新”不受限）
 }
-const LOCAL_VERSION = "2.9.3"
+const LOCAL_VERSION = "2.9.4"
 const UPDATE_CHECK_KEY = "big_a_scripting_update_check_v1"
 
 function currentVersion(): string {
