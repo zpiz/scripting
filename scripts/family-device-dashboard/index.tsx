@@ -37,7 +37,6 @@ import {
   extractHostFromUrl,
   getCachedDashboard,
   getDeviceConfigs,
-  getGitHubRepo,
   getWidgetThemeId,
   getWidgetThemeSpec,
   isAlertNotificationEnabled,
@@ -47,7 +46,6 @@ import {
   resetDeviceConfigs,
   saveDeviceConfigs,
   setAlertNotificationEnabled,
-  setGitHubRepo,
   setWidgetThemeId,
   stateHex,
 } from "./shared"
@@ -347,16 +345,13 @@ function DashboardSettingsApp() {
   const [statusBanner, setStatusBanner] = useState<string>("")
   const [confirmReset, setConfirmReset] = useState<boolean>(false)
   const [snapshot, setSnapshot] = useState(() => getCachedDashboard())
-  const [githubRepo, setGithubRepoState] = useState<string>(() => getGitHubRepo())
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null)
   const [checkingUpdate, setCheckingUpdate] = useState<boolean>(false)
 
   async function handleCheckUpdate() {
-    const normalized = setGitHubRepo(githubRepo)
-    setGithubRepoState(normalized)
     setCheckingUpdate(true)
     try {
-      const result = await checkGitHubUpdate(normalized)
+      const result = await checkGitHubUpdate()
       setUpdateResult(result)
       if (!result.ok) {
         setStatusBanner(result.error)
@@ -483,15 +478,7 @@ function DashboardSettingsApp() {
         navigationTitle="家庭设备看板"
         navigationBarTitleDisplayMode="inline"
         toolbar={{
-          topBarLeading: <Button title="完成" action={() => dismiss()} />,
-          topBarTrailing: (
-            <Button
-              title="添加"
-              action={() => {
-                void openEditor(null)
-              }}
-            />
-          ),
+          topBarLeading: <Button title="关闭" action={() => dismiss()} />,
         }}
       >
         {busyMessage || statusBanner ? (
@@ -667,10 +654,10 @@ function DashboardSettingsApp() {
         </Section>
 
         <Section
-          header={<Text>版本与 GitHub 远程更新</Text>}
+          header={<Text>版本信息</Text>}
           footer={
             <Text>
-              {`当前版本 v${APP_VERSION}。填写公开 GitHub 仓库（如 用户名/仓库名）后可检查 Release 新版本；若 Release 附带了 .scripting 文件，点击下载链接即可在系统提示中导入覆盖更新。`}
+              {`当前版本 v${APP_VERSION}，已内置 GitHub 仓库 zpiz/scripting；若发现新版本，点击下载链接即可在系统提示中导入覆盖更新。`}
             </Text>
           }
         >
@@ -679,13 +666,6 @@ function DashboardSettingsApp() {
             <Spacer />
             <Text fontWeight="semibold">{`v${APP_VERSION}`}</Text>
           </HStack>
-
-          <TextField
-            title="GitHub 仓库"
-            value={githubRepo}
-            prompt="例如：owner/homelab-dashboard"
-            onChanged={(value: string) => setGithubRepoState(value)}
-          />
 
           <Button
             title={checkingUpdate ? "正在检查 GitHub 更新..." : "检查 GitHub 新版本"}
